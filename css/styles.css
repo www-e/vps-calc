@@ -1,0 +1,143 @@
+/* VPS Calculator Styles */
+@import url('https://cdn.tailwindcss.com');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+/* Custom status colors */
+.status-good {
+    @apply text-green-600;
+}
+
+.status-warning {
+    @apply text-yellow-600;
+}
+
+.status-problem {
+    @apply text-red-600;
+}
+
+.bg-status-good {
+    @apply bg-green-100 border-green-300;
+}
+
+.bg-status-warning {
+    @apply bg-yellow-100 border-yellow-300;
+}
+
+.bg-status-problem {
+    @apply bg-red-100 border-red-300;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    @apply bg-gray-100;
+}
+
+::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400;
+}
+
+/* Input focus animations */
+.input-focus {
+    @apply focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200;
+}
+
+/* Card hover effects */
+.card-hover {
+    @apply transition-all duration-200 hover:shadow-lg;
+}
+
+/* Progress bar animations */
+.progress-bar {
+    @apply transition-all duration-500 ease-out;
+}
+
+/* Status icon animations */
+.status-icon {
+    @apply transition-colors duration-200;
+}
+
+/* Button animations */
+.btn-primary {
+    @apply bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-105;
+}
+
+.btn-secondary {
+    @apply bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200;
+}
+
+/* Responsive utilities */
+@media (max-width: 768px) {
+    .mobile-stack {
+        @apply flex-col space-y-4 space-x-0;
+    }
+
+    .mobile-text-sm {
+        @apply text-sm;
+    }
+}
+
+/* Loading animations */
+@keyframes pulse-subtle {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.8;
+    }
+}
+
+.pulse-subtle {
+    animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Tooltip styles */
+.tooltip {
+    @apply relative;
+}
+
+.tooltip::before {
+    content: attr(data-tooltip);
+    @apply absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 transition-opacity duration-200 pointer-events-none z-10;
+    white-space: nowrap;
+}
+
+.tooltip:hover::before {
+    @apply opacity-100;
+}
+
+/* Form validation styles */
+.input-error {
+    @apply border-red-500 focus:ring-red-500 focus:border-red-500;
+}
+
+.input-success {
+    @apply border-green-500 focus:ring-green-500 focus:border-green-500;
+}
+
+/* Result card styles */
+.result-card {
+    @apply bg-gray-50 rounded-lg p-4 transition-all duration-200;
+}
+
+.result-card:hover {
+    @apply shadow-md;
+}
+
+/* Number input styles */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}

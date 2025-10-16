@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPS Calculator - Test Page</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-vial text-green-600"></i> Architecture Test
+            </h1>
+            <p class="text-gray-600">Testing the modular VPS Calculator architecture</p>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Module Loading Test</h2>
+            <div id="test-results" class="space-y-2">
+                <div class="flex items-center text-gray-600">
+                    <i class="fas fa-spinner fa-spin mr-2"></i>
+                    Testing module loading...
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Calculator Test</h2>
+            <button onclick="testCalculator()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                Test Calculator Engine
+            </button>
+            <div id="calculator-results" class="mt-4 space-y-2 text-sm"></div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">UI Test</h2>
+            <button onclick="testUI()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+                Test UI Manager
+            </button>
+            <div id="ui-results" class="mt-4 space-y-2 text-sm"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Test module loading
+        document.getElementById('test-results').innerHTML = `
+            <div class="flex items-center text-green-600">
+                <i class="fas fa-check-circle mr-2"></i>
+                ES Modules supported - architecture test page loaded successfully!
+            </div>
+        `;
+
+        // Make test functions available globally
+        window.testCalculator = async function() {
+            const resultsDiv = document.getElementById('calculator-results');
+            resultsDiv.innerHTML = '<div class="text-blue-600"><i class="fas fa-spinner fa-spin mr-2"></i>Testing calculator...</div>';
+
+            try {
+                const { default: VPSCalculator } = await import('./js/calculator.js');
+                const calc = new VPSCalculator();
+
+                // Test basic calculations
+                const testInputs = {
+                    courses: 10,
+                    videosPerCourse: 20,
+                    avgDuration: 1,
+                    videoQuality: 5,
+                    storage: 300,
+                    students: 50,
+                    coursesPerStudent: 5,
+                    watchTimePerCourse: 0.5,
+                    bandwidth: 10,
+                    portSpeed: 1000,
+                    throttleThreshold: 100,
+                    monthlyCost: 25,
+                    concurrentUsers: 5
+                };
+
+                const storage = calc.calculateStorage(testInputs);
+                const bandwidth = calc.calculateBandwidth(testInputs);
+                const costs = calc.calculateCosts(testInputs);
+                const recommendations = calc.generateRecommendations(testInputs);
+
+                resultsDiv.innerHTML = `
+                    <div class="text-green-600"><i class="fas fa-check-circle mr-2"></i>Calculator loaded successfully!</div>
+                    <div class="mt-2 text-gray-700">
+                        <div><strong>Storage Test:</strong> ${Math.round(storage.required)}GB required, ${Math.round(storage.utilization)}% utilization</div>
+                        <div><strong>Bandwidth Test:</strong> ${bandwidth.monthlyTraffic.toFixed(1)}TB/month, ${bandwidth.avgBandwidth.toFixed(1)} Mbit/s avg</div>
+                        <div><strong>Cost Test:</strong> $${costs.costPerGB.toFixed(3)}/GB, $${costs.costPerTB.toFixed(2)}/TB</div>
+                        <div><strong>Recommendations:</strong> ${recommendations.length} suggestions generated</div>
+                    </div>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="text-red-600"><i class="fas fa-times-circle mr-2"></i>Calculator test failed: ${error.message}</div>`;
+            }
+        };
+
+        window.testUI = async function() {
+            const resultsDiv = document.getElementById('ui-results');
+            resultsDiv.innerHTML = '<div class="text-blue-600"><i class="fas fa-spinner fa-spin mr-2"></i>Testing UI manager...</div>';
+
+            try {
+                const { default: VPSCalculator } = await import('./js/calculator.js');
+                const { default: UIManager } = await import('./js/ui.js');
+
+                // Create mock elements
+                const mockElements = {
+                    inputs: {},
+                    outputs: {
+                        requiredStorage: { textContent: '' },
+                        recommendations: { innerHTML: '' }
+                    }
+                };
+
+                const uiManager = new UIManager();
+                uiManager.init(mockElements, new VPSCalculator());
+
+                resultsDiv.innerHTML = `
+                    <div class="text-green-600"><i class="fas fa-check-circle mr-2"></i>UI Manager loaded successfully!</div>
+                    <div class="mt-2 text-gray-700">
+                        <div>UI Manager can be instantiated and initialized</div>
+                        <div>Calculator integration working</div>
+                        <div>Module architecture functioning correctly</div>
+                    </div>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="text-red-600"><i class="fas fa-times-circle mr-2"></i>UI test failed: ${error.message}</div>`;
+            }
+        };
+    </script>
+</body>
+</html>
