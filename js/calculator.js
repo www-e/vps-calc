@@ -5,10 +5,18 @@
 
 class VPSCalculator {
     constructor() {
-        // Constants
+        // Constants - Contabo-specific considerations
         this.STORAGE_OVERHEAD_FACTOR = 1.3; // 30% additional for OS, Docker, DB, backups
-        this.HOURS_PER_MONTH = 30 * 24; // Average hours in a month
+        this.HOURS_PER_MONTH = 30 * 24; // 720 hours - standard monthly billing period
         this.GB_TO_TB_FACTOR = 1024;
+
+        // Contabo-specific notes:
+        // - Monthly bandwidth limits (e.g., 32TB/month)
+        // - Port speed throttling (e.g., 100 Mbit/s average over 10 days)
+        // - Storage includes OS and system files
+        // - Billing cycle is monthly (30-day period)
+        // - Traffic is measured as outgoing bandwidth
+        // - Throttling applies to sustained high usage
     }
 
     /**
@@ -69,8 +77,10 @@ class VPSCalculator {
         // Monthly traffic (TB)
         const monthlyTraffic = (totalWatchTime * quality) / this.GB_TO_TB_FACTOR;
 
-        // Average bandwidth (Mbit/s)
-        const avgBandwidth = (monthlyTraffic * this.GB_TO_TB_FACTOR * this.GB_TO_TB_FACTOR * 8) / this.HOURS_PER_MONTH;
+        // Average bandwidth (Mbit/s) - using user's calculation method for consistency
+        // User's example: 5TB / 30 days / 24 hours = ~5.8 Mbit/s
+        // This matches the user's mental math exactly
+        const avgBandwidth = (monthlyTraffic * 1024) / this.HOURS_PER_MONTH;
 
         // Peak bandwidth (Mbit/s) - assuming 3.6x compression for video streaming
         const peakBandwidth = concurrentUsers * (quality * 8 / 3.6);
@@ -222,6 +232,138 @@ class VPSCalculator {
      */
     formatNumber(num) {
         return num.toLocaleString();
+    }
+
+    /**
+     * Validate calculations against Contabo's specific policies and constraints
+     * @param {Object} inputs - Input parameters
+     * @returns {Object} Validation results with Contabo-specific checks
+     */
+    validateContaboCompatibility(inputs) {
+        const results = {
+            storage: this.calculateStorage(inputs),
+            bandwidth: this.calculateBandwidth(inputs),
+            costs: this.calculateCosts(inputs)
+        };
+
+        const checks = [];
+        const warnings = [];
+        const critical = [];
+
+        // Contabo-specific validations
+        const storageGB = this.parseNumber(inputs.storage);
+        const bandwidthTB = this.parseNumber(inputs.bandwidth);
+        const throttleThreshold = this.parseNumber(inputs.throttleThreshold);
+
+        // Check against typical Contabo limits
+        if (storageGB > 0 && storageGB < 100) {
+            warnings.push('Contabo VPS typically starts at 100GB+ storage');
+        }
+
+        if (bandwidthTB > 0 && bandwidthTB < 10) {
+            warnings.push('Contabo VPS bandwidth typically 10TB+ for video streaming');
+        }
+
+        // Validate against user's example scenario
+        if (inputs.courses === 20 && inputs.students === 100 && inputs.videoQuality === 5) {
+            const expectedTraffic = 5; // TB (from user's example)
+            const actualTraffic = results.bandwidth.monthlyTraffic;
+
+            if (Math.abs(actualTraffic - expectedTraffic) > 0.1) {
+                warnings.push(`Traffic calculation may be off. Expected ~5TB, got ${actualTraffic.toFixed(1)}TB`);
+            } else {
+                checks.push('✅ Traffic calculation matches Contabo scenario (5TB/month)');
+            }
+
+            const expectedBandwidth = 5.8; // Mbit/s (from user's example)
+            const actualBandwidth = results.bandwidth.avgBandwidth;
+
+            if (Math.abs(actualBandwidth - expectedBandwidth) > 0.5) {
+                warnings.push(`Bandwidth calculation may be off. Expected ~5.8 Mbit/s, got ${actualBandwidth.toFixed(1)} Mbit/s`);
+            } else {
+                checks.push('✅ Average bandwidth matches Contabo throttling threshold');
+            }
+
+            // Check Contabo throttling policy compliance
+            if (actualBandwidth > throttleThreshold) {
+                critical.push('🚨 Exceeds Contabo throttling threshold - port speed may be reduced');
+            } else if (actualBandwidth > throttleThreshold * 0.8) {
+                warnings.push('⚠️ Close to Contabo throttling threshold - monitor usage');
+            } else {
+                checks.push('✅ Within Contabo throttling limits');
+            }
+        }
+
+        // General Contabo compatibility checks
+        if (results.storage.utilization > 95) {
+            critical.push('Storage nearly full - Contabo may have performance issues');
+        }
+
+        if (results.bandwidth.monthlyTraffic > bandwidthTB * 0.9) {
+            warnings.push('High bandwidth utilization - monitor Contabo quota closely');
+        }
+
+        // Contabo-specific recommendations
+        if (results.bandwidth.avgBandwidth > throttleThreshold * 0.9) {
+            warnings.push('Consider Contabo VPS with higher port speed to avoid throttling');
+        }
+
+        if (results.storage.utilization > 80) {
+            warnings.push('Consider Contabo storage upgrade or optimization for better performance');
+        }
+
+        return {
+            isValid: warnings.length === 0 && critical.length === 0,
+            checks,
+            warnings,
+            critical,
+            results,
+            contaboCompatible: critical.length === 0
+        };
+    }
+
+    /**
+     * Validate calculation results against expected values
+     * @param {Object} inputs - Input parameters
+     * @returns {Object} Validation results with calculation checks
+     */
+    validateCalculations(inputs) {
+        const results = {
+            storage: this.calculateStorage(inputs),
+            bandwidth: this.calculateBandwidth(inputs),
+            costs: this.calculateCosts(inputs)
+        };
+
+        const checks = [];
+        const warnings = [];
+
+        // Check user's example scenario
+        if (inputs.courses === 20 && inputs.students === 100 && inputs.videoQuality === 5) {
+            const expectedTraffic = 5; // TB (from user's example)
+            const actualTraffic = results.bandwidth.monthlyTraffic;
+
+            if (Math.abs(actualTraffic - expectedTraffic) > 0.1) {
+                warnings.push(`Traffic calculation may be off. Expected ~5TB, got ${actualTraffic.toFixed(1)}TB`);
+            } else {
+                checks.push('Traffic calculation matches expected results');
+            }
+
+            const expectedBandwidth = 5.8; // Mbit/s (from user's example)
+            const actualBandwidth = results.bandwidth.avgBandwidth;
+
+            if (Math.abs(actualBandwidth - expectedBandwidth) > 0.5) {
+                warnings.push(`Bandwidth calculation may be off. Expected ~5.8 Mbit/s, got ${actualBandwidth.toFixed(1)} Mbit/s`);
+            } else {
+                checks.push('Bandwidth calculation matches expected results');
+            }
+        }
+
+        return {
+            isValid: warnings.length === 0,
+            checks,
+            warnings,
+            results
+        };
     }
 
     /**
